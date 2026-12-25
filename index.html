@@ -469,6 +469,13 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     for(let i=1;i+2<P.length;i+=3)g.bezierCurveTo(P[i][0],P[i][1],P[i+1][0],P[i+1][1],P[i+2][0],P[i+2][1]);
     g.stroke();g.shadowBlur=0;
     const e=P[P.length-1];g.fillStyle=col;g.beginPath();g.arc(e[0],e[1],14,0,7);g.fill();g.fillStyle=col===C.sun?'#000':C.sun;g.beginPath();g.arc(P[0][0],P[0][1],12,0,7);g.fill();g.lineWidth=6;g.stroke();g.restore();}
+  function blurNum(g,txt,x,y,size,col){const bl=Math.round(size*.09),pad=bl*3+24;
+    const o=document.createElement('canvas'),q=o.getContext('2d');
+    q.font='700 '+size+'px '+F;const tw=Math.ceil(q.measureText(txt).width);
+    o.width=tw+pad*2;o.height=Math.ceil(size*1.6)+pad*2; // 크기를 바꾸면 컨텍스트가 초기화되므로 다시 설정
+    q.font='700 '+size+'px '+F;q.fillStyle=col;q.shadowColor=col;q.shadowBlur=bl;q.shadowOffsetX=o.width*2;
+    q.fillText(txt,pad-o.width*2,pad+size);
+    g.save();g.globalAlpha=.85;g.drawImage(o,x-pad,y-size-pad);g.restore();return tw;}
   function sh(g,on){g.shadowColor=on?'rgba(0,0,0,.45)':'transparent';g.shadowBlur=on?20:0;}
   const gelLine=t=>'= 에너지젤 '+sets(t.miss)+'세트';
   const TPL=[
@@ -484,8 +491,13 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     {name:'비교',draw(g,t){g.fillStyle='#111';g.fillRect(0,0,W,H2);route(g,TOP+90,360,C.sun,23,true);wm(g,X,TOP+44,C.white);
       g.fillStyle=C.white;g.font='700 64px '+F;g.fillText('너는 얼마야?',X,TOP+560);
       stack(g,X,TOP+700,'나 · '+label(t),fmt(t.miss)+'P',C.sun,C.g3,fit(g,fmt(t.miss)+'P','700',180,W-2*X));
-      g.fillStyle='#2A2A2A';g.fillRect(X,TOP+960,W-2*X,4);stack(g,X,TOP+1050,'너 · ?km','?P',C.white,C.g3,180);
-      g.fillStyle=C.g3;g.font='400 30px '+F;g.fillText('러닝·등산·펫워킹 1km=40P · 사이클링 1km=10P',X,BOT);}},
+      g.fillStyle='#2A2A2A';g.fillRect(X,TOP+960,W-2*X,4);
+      g.fillStyle=C.g3;g.font='500 34px '+F;g.fillText('너는?',X,TOP+1000);
+      const vs=180,vy=TOP+1000+16+vs*.9,tw=blurNum(g,fmt(TEASE),X-4,vy,vs,C.white);
+      g.fillStyle=C.sun;g.font='700 '+vs+'px '+F;g.fillText('P',X-4+tw,vy);
+      // 블러 숫자 아래 작은 오렌지 문구 한 줄 자리 — 문구 확정되면 여기 한 줄만 추가
+      // g.fillStyle=C.sun;g.font='700 36px '+F;g.fillText('<문구>',X,vy+56);
+      }},
     {name:'스티커',check:true,draw(g,t){g.clearRect(0,0,W,H2);route(g,H2/2-560,380,C.sun,11,true);sh(g,true);const y0=H2/2-60;
       g.drawImage(LOGO_W,X-12,y0-56,176,71);g.fillStyle=C.white;g.font='700 40px '+F;g.fillText('· 숨은 리워드',X+169,y0);
       const s=fit(g,fmt(t.miss)+'P','700',220,W-2*X);g.fillText(fmt(t.miss)+'P',X-4,y0+20+s*.9);
