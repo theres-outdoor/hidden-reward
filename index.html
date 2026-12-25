@@ -603,14 +603,14 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
   function extract(lines,height){const out={all:null,ytd:null,week:null,sport:null},kms=[];let allIdx=-1,ytdIdx=-1;
     lines.forEach((ln,i)=>{const t=ln.text.trim();if(ln.y<height*.07)return;
       if(/year[\s-]*to[\s-]*date|올해/i.test(t)&&!/km/i.test(t))ytdIdx=i;
-      if(/all\s*time|전체\s*기간|전체/i.test(t)&&!/km/i.test(t))allIdx=i;
-      if(!out.sport){if(/\brides?\b|라이드/i.test(t))out.sport='ride';else if(/\bruns?\b|달리기|러닝/i.test(t))out.sport='run';}
+      if(/all[\s-]*time|전체\s*기간|전체/i.test(t)&&!/km/i.test(t))allIdx=i;
+      if(!out.sport){const rd=/\brides?\b|라이드/i.test(t),rn=/\bruns?\b|달리기|러닝/i.test(t);if(rd!==rn)out.sport=rd?'ride':'run';}
       const re=new RegExp(LEAD+'('+NUM+')\\s*km\\b','ig');let m;while((m=re.exec(t))){const v=parseKm(m[1]);if(v!=null)kms.push({v,i,t});}});
     const after=kms.filter(k=>allIdx>=0&&k.i>allIdx);out.all=after.length?after[0].v:(kms.length?Math.max.apply(null,kms.map(k=>k.v)):null);
     out.amb=!after.length; // 라벨 없이 가장 큰 값을 고른 경우 — 후보가 둘 이상이면 사용자가 고르게 한다
     const y=kms.filter(k=>ytdIdx>=0&&k.i>ytdIdx&&(allIdx<0||k.i<allIdx));out.ytd=y.length?y[0].v:null;
     const wk=kms.find(k=>/week|주/i.test(k.t));out.week=wk?wk.v:null;
-    const c=new Set();lines.forEach(ln=>{const t=ln.text.trim();if(ln.y<height*.07)return;if(/kcal|칼로리|cal\b|걸음|steps?|bpm|페이스|pace|회|분|시간|:/i.test(t))return;const re=new RegExp(LEAD+'('+NUM_BARE+')(?=\\s|$|km|킬로)','g');let m;while((m=re.exec(t))){const v=parseKm(m[1]);if(v!=null&&isFinite(v))c.add(v);}});
+    const c=new Set();lines.forEach(ln=>{const t=ln.text.trim();if(ln.y<height*.07)return;if(/kcal|칼로리|cal\b|걸음|steps?|bpm|elev|고도|\d\s*m\b|페이스|pace|회|분|시간|:/i.test(t))return;const re=new RegExp(LEAD+'('+NUM_BARE+')(?=\\s|$|km|킬로)','g');let m;while((m=re.exec(t))){const v=parseKm(m[1]);if(v!=null&&isFinite(v))c.add(v);}});
     out.kmc=[...new Set(kms.map(k=>k.v))];out.cands=[...c].filter(v=>!out.kmc.includes(v));return out;}
   // 공개 배포본(GitHub Pages)은 tesseract.js를 jsDelivr에서, 미리보기(claude.ai)는 함께 올린 lib/에서 불러옴
   const LOCAL_LIB=/claude|localhost|127\.0\.0\.1/.test(location.hostname);
