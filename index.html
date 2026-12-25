@@ -203,6 +203,15 @@ button:focus-visible,a:focus-visible,.cap:focus-within{outline:2px solid var(--s
 .feedback{display:flex;justify-content:center;padding:28px 0 8px}
 body.r2 .feedback{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .feedback a{font:400 13px var(--font);color:var(--t3);text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center;padding:0 8px}
+.fbWrap{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.fbWrap .box{width:100%;max-width:440px;background:var(--s);border-radius:20px 20px 0 0;padding:18px var(--gut) calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.fbWrap .top{display:flex;justify-content:space-between;align-items:center}
+.fbWrap h2{margin:0;font:700 17px var(--font)}
+.fbWrap textarea{width:100%;min-height:116px;resize:none;background:var(--bg);border:1px solid var(--line);border-radius:14px;color:var(--t);font:400 15px/1.5 var(--font);padding:12px}
+.fbWrap textarea::placeholder{color:#555}
+.fbWrap textarea:focus{outline:none;border-color:var(--sun)}
+.fbWrap .cnt{margin:-4px 0 0;text-align:right;font:400 12px var(--font);color:var(--t3);font-variant-numeric:tabular-nums}
+.fbWrap .thanks{margin:0;padding:34px 0 18px;text-align:center;font:700 18px var(--font)}
 .toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--s2);color:var(--t);font:500 14px var(--font);padding:12px 18px;border-radius:12px;z-index:40;max-width:calc(100% - 40px);text-align:center}
 @media (max-height:700px){.hero{min-height:240px}.hero .num{font-size:clamp(40px,13vw,52px)}.kmbox input{font-size:26px}.sports button{min-height:46px}}
 @media (prefers-reduced-motion:reduce){.track .pulse{animation:none}}
@@ -300,9 +309,9 @@ body.r2 .feedback{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
       <span class="d" id="cpDesc"></span>
       <div class="acts"><button type="button" class="cp" id="cpCopy">코드 복사</button><a class="go" id="cpGo" href="https://www.theresoutdoor.co" target="_blank" rel="noopener">쇼핑하러 가기</a></div>
     </div>
+    <div class="feedback"><a id="feedback" href="">의견 남기기</a></div>
     <p class="fine"><b>데얼스는 운동 기록이 리워드가 되는 아웃도어 리워드 커머스예요.</b> 앱에서 기록하면 1km마다 리워드가 쌓이고, 약 200개 아웃도어 브랜드 상품을 살 때 쓸 수 있어요. 위 금액은 현재 요율 기준 시뮬레이션(1P = 1원)이며 과거 기록은 소급 지급되지 않아요.</p>
   </section>
-  <div class="feedback"><a id="feedback" href="" target="_blank" rel="noopener">의견 남기기</a></div>
 </div>
 
 <div class="dock"><div class="in" id="dock"></div></div>
@@ -315,6 +324,17 @@ body.r2 .feedback{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
     <div class="cardacts"><button type="button" class="btn weak" id="cardShare">공유</button><button type="button" class="btn weak" id="cardSave">이미지 저장</button></div>
     <p class="hint sub">이미지를 길게 눌러 저장한 뒤 스토리에 올려주세요.</p>
     <p class="hint sub warn" id="extHint" hidden>카카오톡 안에서는 저장이 막힐 수 있어요. 메뉴에서 <b>다른 브라우저로 열기</b>를 누른 뒤 다시 시도해 주세요.</p>
+  </div>
+</div>
+<div class="fbWrap" id="fbSheet" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-label="의견 남기기">
+    <div class="top"><h2>의견 남기기</h2><button type="button" class="close" id="fbClose">닫기</button></div>
+    <div id="fbForm">
+      <textarea id="fbText" maxlength="500" placeholder="좋았던 점, 아쉬웠던 점을 편하게 적어주세요." aria-label="의견"></textarea>
+      <p class="cnt"><span id="fbCnt">0/500</span></p>
+      <button type="button" class="btn pri" id="fbSend">보내기</button>
+    </div>
+    <div id="fbDone" hidden><p class="thanks">고마워요! 잘 받았어요</p></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -333,7 +353,7 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
   const VERB={run:'달린',hike:'걸은',pet:'산책한',ride:'달린'};
   const ORDER=['run','ride','hike','pet'];
   const INSTALL_URL='https://go.theres.co/hidden-reward'; // Airbridge 트래킹 링크로 교체
-  const FEEDBACK_URL=''; // 의견 수신 Slack 퍼머링크 확정되면 이 한 줄만 교체
+  const FEEDBACK_URL='https://script.google.com/macros/s/AKfycbyqNllF8CXlsIp5zwCmWvyyqeuZuzj7VnbSIFdJkJx8XuRuVnRKCzbbk65gPBKmDdIsgA/exec'; // 의견 수신(Apps Script → 시트)
   const CREW=(function(){try{return(new URLSearchParams(location.search).get('c')||'direct').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,30)||'direct';}catch(e){return'direct';}})();
   const COUPON={on:false,code:'COUPON',desc:'데얼스아웃도어에서 쓸 수 있는 할인 쿠폰이에요. 주문서에서 쿠폰 코드를 입력해 주세요.',url:'https://www.theresoutdoor.co'}; // 카페24 쿠폰 확정되면 교체
   const GEL={price:11000}; // 아미노바이탈 아미노샷 퍼펙트 에너지젤 45g 4개, 1P = 1원
@@ -537,8 +557,26 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
   $('cardSave').addEventListener('click',saveCard);
 
   // ---------- 의견 남기기 (링크 확정 전까지 href 비움) ----------
-  (function(){const a=$('feedback');if(FEEDBACK_URL)a.href=FEEDBACK_URL;
-    a.addEventListener('click',e=>{if(!FEEDBACK_URL){e.preventDefault();toast('의견 받는 곳을 준비하고 있어요.');}track('feedback_clicked');});})();
+  const FB_MAX=500,FB_WAIT=30000;let fbLast=0;
+  function fbCount(){$('fbCnt').textContent=$('fbText').value.length+'/'+FB_MAX;}
+  function fbOpen(){$('fbForm').hidden=false;$('fbDone').hidden=true;$('fbText').value='';fbCount();
+    $('fbSheet').hidden=false;setTimeout(()=>$('fbText').focus({preventScroll:true}),60);}
+  function fbClose(){$('fbSheet').hidden=true;}
+  function fbSend(){const v=$('fbText').value.trim();
+    if(!v){toast('의견을 입력해 주세요.');$('fbText').focus();return;}
+    const now=Date.now();if(now-fbLast<FB_WAIT){toast('잠시 뒤에 다시 보내주세요.');return;}
+    fbLast=now;const t=totals();
+    const body={message:v.slice(0,FB_MAX),points:t.miss>0?String(Math.round(t.miss)):'',
+      device:(navigator.userAgent||'').slice(0,100),source:friend?'friend_link':'direct'};
+    // 시트 저장이 실패해도 의견이 사라지지 않게 Amplitude 에도 남긴다(본문 200자)
+    track('feedback_submitted',{message:v.slice(0,200),len:v.length,points:body.points,source:body.source});
+    try{fetch(FEEDBACK_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)}).catch(()=>{});}catch(e){}
+    $('fbForm').hidden=true;$('fbDone').hidden=false;} // 응답을 기다리지 않는다
+  $('feedback').addEventListener('click',e=>{e.preventDefault();track('feedback_clicked');fbOpen();});
+  $('fbClose').addEventListener('click',fbClose);
+  $('fbSheet').addEventListener('click',e=>{if(e.target===$('fbSheet'))fbClose();});
+  $('fbText').addEventListener('input',fbCount);
+  $('fbSend').addEventListener('click',fbSend);
 
   // ---------- 입력 ----------
   function saveKm(){const v=num($('km').value);if(v>0)kmBy[sport]=v;else delete kmBy[sport];$('clr').hidden=!(v>0);badges();}
