@@ -223,12 +223,12 @@ body.r2 .feedback{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
       <div class="ic" aria-hidden="true">VS</div>
       <div>친구는 지금까지 <b id="fP">0P</b>를 놓쳤어요. 내 기록은?</div>
     </div>
-      <p class="eyebrow" id="kick1">내 운동 앱 기록으로 확인</p>
-      <p class="h" id="hl1">내 운동 기록에 숨은<br>리워드, <em>얼마일까요?</em></p>
+      <p class="eyebrow" id="kick1">그동안 놓친 포인트</p>
+      <p class="h" id="hl1">운동 기록에 숨은<br>리워드, <em>얼마일까요?</em></p>
       <div class="num" id="liveP" aria-live="polite"><span class="bl" id="liveN">00,000</span><span class="p">P</span></div>
       <p class="sub">달린 만큼 1km당 최대 40P · 1P = 1원</p>
       <div class="proof"><span class="pillA">러닝·등산·펫워킹 40P/km</span><span class="pillA">사이클 10P/km</span></div>
-      <div class="heroCta" id="heroCta"><button type="button" class="btn pri" id="toInput">내 리워드 확인하기</button><p class="micro">캡처 1장 또는 km 입력 · 로그인 없음</p></div>
+      <div class="heroCta" id="heroCta"><button type="button" class="btn pri" id="toInput">내 리워드 확인하기</button><p class="micro">캡처 이미지 또는 거리 입력 · 로그인 없음</p></div>
     </div>
     <div class="sec" id="sec1">
       <p class="no">01 · 기록 불러오기</p>
@@ -397,8 +397,8 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
   const TEASE=Math.round((150000+Math.random()*140000)/10)*10;
   function live(){const t=totals(),real=t.miss,has=real>0,to=has?real:TEASE,from=has?shown:to;shown=has?to:0;const n$=$('liveN');
     n$.classList.toggle('on',has);n$.setAttribute('aria-hidden',String(!has));
-    $('kick1').textContent=has?'지금까지 '+fmt(t.km)+'km 기준':'내 운동 앱 기록으로 확인';
-    $('hl1').innerHTML=has?'내 운동 기록에 숨은<br>리워드는 <em>이만큼이에요</em>':'내 운동 기록에 숨은<br>리워드, <em>얼마일까요?</em>';
+    $('kick1').textContent=has?'지금까지 '+fmt(t.km)+'km 기준':'그동안 놓친 포인트';
+    $('hl1').innerHTML=has?'내 운동 기록에 숨은<br>리워드는 <em>이만큼이에요</em>':'운동 기록에 숨은<br>리워드, <em>얼마일까요?</em>';
     if(reduce||!has)n$.textContent=fmt(to);
     else{const t0=performance.now();cancelAnimationFrame(live.r);(function f(x){const k=Math.min(1,(x-t0)/450);n$.textContent=fmt(from+(to-from)*k);if(k<1)live.r=requestAnimationFrame(f);})(t0);}
     const n=sets(real);$('cnt1').textContent=has?n:'?';$('prodT').innerHTML=has?'에너지젤 <em id="set1">'+n+'세트</em>를 살 수 있어요':'에너지젤 <em id="set1">몇 세트</em>일까요?';setProgress('track1',progOf(has?real:0),true);
@@ -406,7 +406,7 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
 
   // ---------- 화면 ----------
   const DOCK={
-    1:()=>'<button type="button" class="btn pri" id="calc">내 리워드 확인하기<span class="live"></span></button><p class="micro">캡처 1장 또는 km 입력 · 로그인 없음</p>',
+    1:()=>'<button type="button" class="btn pri" id="calc">내 리워드 확인하기<span class="live"></span></button><p class="micro">캡처 이미지 또는 거리 입력 · 로그인 없음</p>',
     2:()=>'<a class="btn pri" id="install" href="'+INSTALL_URL+'" target="_blank" rel="noopener">데얼스 앱에서 지금부터 쌓기</a><div class="duo"><button type="button" class="btn weak" id="share">친구랑 비교하기</button><button type="button" class="btn weak" id="card">결과 카드</button></div>'};
   let io=null;
   function go(n){[1,2].forEach(i=>$('s'+i).hidden=i!==n);document.body.classList.toggle('r2',n===2);$('dock').innerHTML=DOCK[n]();
