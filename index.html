@@ -159,9 +159,6 @@ body.hideDock .dock{transform:translateY(110%);opacity:0;pointer-events:none}
 .row .v.sm{font-size:17px;color:var(--t2)}
 .row .v.hot{color:var(--sun)}
 .row .v.up{color:#00FF6E}
-.wk{display:flex;gap:6px;padding:0 0 14px}
-.wk button{min-height:36px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--t2);font:500 12.5px var(--font);cursor:pointer}
-.wk button[aria-pressed="true"]{border-color:var(--sun);color:var(--t)}
 .fine{margin:0;font:400 12px/18px var(--font);color:var(--t3)}
 .fine b{color:var(--t2);font-weight:500}
 .coupon{display:flex;flex-direction:column;gap:10px;background:var(--s);border:1px dashed var(--sun);border-radius:20px;padding:18px}
@@ -292,14 +289,8 @@ body.r2 .feedback{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
       <span class="arr" aria-hidden="true">›</span>
     </a>
     <div class="rows" id="breakdown"></div>
-    <div class="rows">
+    <div class="rows" id="vsBox" hidden>
       <div class="row" id="vsRow" hidden><div class="l"><b>친구와 비교</b><small id="vsSub">친구 0P</small></div><div class="v up" id="vsV">+0P</div></div>
-      <div class="row"><div class="l"><b>지금부터 1년 동안 쌓으면</b><small id="yearSub"></small></div><div class="v hot" id="rYear">0P</div></div>
-      <div class="wk" role="group" aria-label="주간 거리" id="wk">
-        <button type="button" data-wk="10">주 10km</button>
-        <button type="button" data-wk="20" aria-pressed="true">주 20km</button>
-        <button type="button" data-wk="50">주 50km</button>
-      </div>
     </div>
     <div class="coupon" id="coupon" hidden>
       <span class="k">공유 감사 쿠폰</span>
@@ -353,7 +344,7 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     manual:{n:'직접 입력',h:'거리만 알면<br>바로 계산돼요',lead:'운동 앱에서 본 거리를 종목별로 입력하거나 버튼을 눌러 더해주세요.',steps:null}
   };
   let src=null;
-  let sport='run', chipWeekly=20, worker=null, sel=0, friend=null;
+  let sport='run', worker=null, sel=0, friend=null;
   const kmBy={}, paceBy={};
   const $=id=>document.getElementById(id);
   const fmt=n=>Math.round(n).toLocaleString('ko-KR');
@@ -387,9 +378,9 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
 
   // ---------- 계산 ----------
   function active(){return ORDER.filter(s=>(kmBy[s]||0)>0);}
-  function totals(){const sp=active();let km=0,miss=0,year=0,needChip=false;const parts=[];
-    sp.forEach(s=>{km+=kmBy[s];miss+=kmBy[s]*RATE[s];const pace=paceBy[s]!=null?paceBy[s]:(needChip=true,chipWeekly);year+=pace*52*RATE[s];parts.push({s,pace,cap:paceBy[s]!=null});});
-    const main=sp.slice().sort((a,b)=>kmBy[b]*RATE[b]-kmBy[a]*RATE[a])[0]||sport;return{sp,km,miss,year,parts,needChip,main};}
+  function totals(){const sp=active();let km=0,miss=0;
+    sp.forEach(s=>{km+=kmBy[s];miss+=kmBy[s]*RATE[s];});
+    const main=sp.slice().sort((a,b)=>kmBy[b]*RATE[b]-kmBy[a]*RATE[a])[0]||sport;return{sp,km,miss,main};}
   const label=t=>t.sp.length>1?'아웃도어 '+fmt(t.km)+'km':KO[t.main]+' '+fmt(t.km)+'km';
   const sets=P=>Math.floor(P/GEL.price);
 
@@ -419,9 +410,6 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     (function f(t){const k=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-k,3);el.innerHTML=fmt(to*e)+'<span>P</span>';if(k<1)requestAnimationFrame(f);})(t0);}
   function pouches(n){const one='<svg viewBox="0 0 14 18"><path d="M3 1h8l-1 2H4z" fill="#FF5500"/><rect x="1.5" y="3" width="11" height="14" rx="3" fill="#FF5500"/></svg>';
     return one.repeat(Math.min(n,20))+(n>20?'<span style="font:600 12px var(--font);color:#FF8A4D">+'+(n-20)+'</span>':'');}
-  function renderYear(){const t=totals();$('rYear').textContent=fmt(t.year)+'P';
-    $('yearSub').textContent=t.parts.map(p=>KO[p.s]+(p.cap?' 올해 평균 주 ':' 주 ')+fmt1(p.pace)+'km').join(' · ')+' × 52주 기준 · 에너지젤 '+sets(t.year)+'세트';
-    $('wk').hidden=!t.needChip;document.querySelectorAll('#wk button').forEach(b=>b.setAttribute('aria-pressed',String(num(b.dataset.wk)===chipWeekly)));}
   function showResult(){const t=totals();go(2);
     $('rLabel').textContent=label(t)+'로 지금까지 놓친 리워드';
     $('rMeta').innerHTML=t.sp.map(s=>'<span class="pill">'+KO[s]+' <b>'+fmt(kmBy[s])+'km</b></span>').join('');
@@ -429,8 +417,9 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     $('gelSub').textContent='아미노바이탈 퍼펙트 에너지젤 45g 4개 · 11,000원'+(n===0?' · '+fmt(GEL.price-t.miss)+'P 더 모으면 1세트':'');
     $('breakdown').innerHTML=t.sp.map(s=>'<div class="row"><div class="l"><b>'+KO[s]+'</b><small>'+fmt(kmBy[s])+'km × '+RATE[s]+'P</small></div><div class="v sm">'+fmt(kmBy[s]*RATE[s])+'P</div></div>').join('');
     $('breakdown').hidden=t.sp.length<2;
+    $('vsBox').hidden=!friend;
     if(friend){const d=t.miss-friend.p;$('vsRow').hidden=false;$('vsSub').textContent='친구 '+fmt(friend.p)+'P';$('vsV').textContent=(d>=0?'+':'−')+fmt(Math.abs(d))+'P';$('vsV').className='v '+(d>=0?'up':'hot');}
-    renderYear();drawTrack('track2',0.03,11);requestAnimationFrame(()=>setProgress('track2',progOf(t.miss),true));countUp($('rMiss'),t.miss);
+    drawTrack('track2',0.03,11);requestAnimationFrame(()=>setProgress('track2',progOf(t.miss),true));countUp($('rMiss'),t.miss);
     track('calc_completed',{sports:t.sp,km:t.km,miss:t.miss,friend:!!friend});}
 
   // ---------- 친구 비교 + 쿠폰 ----------
@@ -480,9 +469,8 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
   const gelLine=t=>'= 에너지젤 '+sets(t.miss)+'세트';
   const TPL=[
     {name:'나이트',draw(g,t){g.fillStyle='#000';g.fillRect(0,0,W,H2);route(g,TOP+110,440,C.sun,11,true);wm(g,X,TOP+44,C.white);
-      let y=stack(g,X,TOP+640,label(t)+'로 놓친 리워드',fmt(t.miss)+'P',C.white,C.g3,fit(g,fmt(t.miss)+'P','700',200,W-2*X));
+      let y=stack(g,X,TOP+800,label(t)+'로 놓친 리워드',fmt(t.miss)+'P',C.white,C.g3,fit(g,fmt(t.miss)+'P','700',200,W-2*X));
       g.fillStyle=C.sun;g.font='700 44px '+F;g.fillText(gelLine(t),X,y+80);
-      stack(g,X,y+180,'지금부터 1년 동안 쌓으면',fmt(t.year)+'P',C.white,C.g3,96);
       g.fillStyle=C.g3;g.font='400 30px '+F;g.fillText('러닝·등산·펫워킹 1km=40P · 사이클링 1km=10P',X,BOT-50);g.fillStyle=C.white;g.font='700 34px '+F;g.fillText('숨은 리워드 찾기 →',X,BOT);}},
     {name:'선라이즈',draw(g,t){g.fillStyle=C.sun;g.fillRect(0,0,W,H2);route(g,TOP+680,520,'#000',5,false);wm(g,X,TOP+44,'#000');
       g.fillStyle='#000';g.font='500 44px '+F;g.fillText('지금까지 놓친 리워드',X,TOP+260);
@@ -557,7 +545,6 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
   document.querySelectorAll('#presets button').forEach(b=>b.addEventListener('click',()=>{const nv=Math.round((num($('km').value)||0)+num(b.dataset.km));$('km').value=nv;delete paceBy[sport];saveKm();live();b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');$('status').className='status';$('status').textContent='누를 때마다 더해져요. 숫자는 직접 고칠 수도 있어요.';track('preset_used',{km:b.dataset.km,total:nv});}));
   $('km').addEventListener('input',()=>{$('status').className='status';delete paceBy[sport];saveKm();live();document.querySelectorAll('#presets button').forEach(x=>x.setAttribute('aria-pressed','false'));});
   $('km').addEventListener('keydown',e=>{if(e.key==='Enter'){$('km').blur();H.calc();}});
-  document.querySelectorAll('#wk button').forEach(b=>b.addEventListener('click',()=>{chipWeekly=num(b.dataset.wk);renderYear();track('weekly_changed',{chipWeekly});}));
   $('home').addEventListener('click',()=>go(1));
   let rz=null;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const P=totals().miss;if(!$('s1').hidden)drawTrack('track1',progOf(P),7);else drawTrack('track2',progOf(P),11);},150);});
 
