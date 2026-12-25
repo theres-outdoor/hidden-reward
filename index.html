@@ -52,7 +52,7 @@ body.r2{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 .heroA .h em{font-style:normal;color:var(--sun)}
 .heroA .num{font:700 min(58px,15vw)/1 var(--font);letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:0 0 10px;white-space:nowrap}
 .heroA .num .p{color:var(--sun)}
-.heroA .bl{display:inline-block;filter:blur(5px);opacity:.85;transition:filter .45s ease,opacity .45s ease;user-select:none}
+.heroA .bl{display:inline-block;filter:blur(.22em);opacity:.85;transition:filter .45s ease,opacity .45s ease;user-select:none}
 .heroA .bl.on{filter:none;opacity:1}
 .heroA .sub{font:400 13.5px/1.55 var(--font);color:var(--t2);margin:0}
 .heroA .proof{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
@@ -404,7 +404,7 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
   function track(n,p){try{const props=Object.assign({crew:CREW,friend:!!friend,src:src||'none'},p||{});if(window.amplitude&&!window._o33q)window.amplitude.track('o33_'+n,props);else if(window._o33q)window._o33q.push(['o33_'+n,props]);}catch(e){}}
   function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2400);}
   function weeksThisYear(){const n=new Date(),j=new Date(n.getFullYear(),0,1);return Math.max(1,(n-j)/864e5/7);}
-  try{const q=new URLSearchParams(location.search);const p=num(q.get('p'));let own='';try{own=sessionStorage.getItem('o33own')||'';}catch(e){}if(p>0&&own===String(p))q.delete('p'),q.delete('k'),q.delete('s'),ORG='?'+q;else if(p>0){friend={p};$('fP').textContent=fmt(p)+'P';$('friend').hidden=false;track('friend_link_opened',friend);}}catch(e){}
+  try{const q=new URLSearchParams(location.search);const p=num(q.get('p'));if(p>0){friend={p};$('fP').textContent=fmt(p)+'P';$('friend').hidden=false;track('friend_link_opened',friend);}}catch(e){}
 
   // ---------- 트래킹 로그 라인 ----------
   function routePts(w,h,seed,n,band){band=band||1;const top=h*.08,bot=h*Math.min(.85,band);let s=seed;const rnd=()=>{s=(s*9301+49297)%233280;return s/233280;};
@@ -456,7 +456,7 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     2:()=>'<a class="btn pri" id="install" href="'+INSTALL_URL+'" target="_blank" rel="noopener">데얼스 앱에서 지금부터 쌓기</a><div class="duo"><button type="button" class="btn weak" id="share">친구랑 비교하기</button><button type="button" class="btn weak" id="card">결과 카드</button></div>'};
   let io=null;
   function syncUrl(n){try{let u=location.pathname+ORG;
-    if(n===2&&totals().miss>0){u=shareMsg().url;sessionStorage.setItem('o33own',String(Math.round(totals().miss)));}
+    if(n===2&&totals().miss>0){u=shareMsg().url;}
     history.replaceState(null,'',u);}catch(e){}}
   function go(n){syncUrl(n);[1,2].forEach(i=>$('s'+i).hidden=i!==n);document.body.classList.toggle('r2',n===2);$('dock').innerHTML=DOCK[n]();
     ['calc','install','share','card'].forEach(id=>$(id)&&$(id).addEventListener('click',H[id]));window.scrollTo(0,0);track('step_view',{step:n});
