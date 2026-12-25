@@ -420,7 +420,7 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
   function live(){const t=totals(),real=t.miss,has=real>0,to=has?real:TEASE,from=has?shown:to;shown=has?to:0;const n$=$('liveN');
     n$.classList.toggle('on',has);n$.setAttribute('aria-hidden',String(!has));
     $('kick1').textContent=has?'지금까지 '+amount(t)+' 기준':'그동안 놓친 포인트';
-    $('hl1').innerHTML=has?'내 운동 기록에 숨은<br>리워드는 <em>이만큼이에요</em>':'운동 기록에 숨은<br>리워드, <em>얼마일까요?</em>';
+    $('hl1').innerHTML=has?'운동 기록에 숨은<br>리워드는 <em>이만큼이에요</em>':'운동 기록에 숨은<br>리워드, <em>얼마일까요?</em>';
     if(reduce||!has)n$.textContent=fmt(to);
     else{const t0=performance.now();cancelAnimationFrame(live.r);(function f(x){const k=Math.min(1,(x-t0)/450);n$.textContent=fmt(from+(to-from)*k);if(k<1)live.r=requestAnimationFrame(f);})(t0);}
     const n=sets(real);$('cnt1').textContent=has?n:'?';$('prodT').innerHTML=has?'에너지젤 <em id="set1">'+n+'세트</em>를 살 수 있어요':'에너지젤 <em id="set1">몇 세트</em>일까요?';setProgress('track1',progOf(has?real:0),true);
