@@ -191,7 +191,7 @@ button:focus-visible,a:focus-visible,.cap:focus-within{outline:2px solid var(--s
 .pv{display:flex;justify-content:center}
 .pv img{width:min(58%,240px);aspect-ratio:9/16;border-radius:16px;border:1px solid var(--line);object-fit:cover;background:var(--s)}
 .pv img.check,.thumb.check{background:repeating-conic-gradient(#262626 0 25%,#181818 0 50%) 0 0/16px 16px}
-.picker{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.picker{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .pick{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:var(--t2);font:500 12.5px var(--font);padding:0;cursor:pointer}
 .thumb{width:100%;aspect-ratio:9/16;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--s)}
 .thumb img{width:100%;height:100%;display:block;object-fit:cover}
@@ -511,6 +511,8 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     g.save();g.globalAlpha=.85;g.drawImage(o,x-pad,y-size-pad);g.restore();return tw;}
   function sh(g,on){g.shadowColor=on?'rgba(0,0,0,.45)':'transparent';g.shadowBlur=on?20:0;}
   const gelLine=t=>'= 에너지젤 '+sets(t.miss)+'세트';
+  function quizOf(p){const M=[[1,1.8,3],[.5,1,1.8],[.3,.6,1]][Math.round(p/10)%3];
+    return M.map(m=>{const v=p*m;if(v>=10000)return(v>=100000?Math.round(v/10000):Math.round(v/1000)/10)+'만 P';const d=Math.pow(10,Math.max(0,Math.floor(Math.log10(v||1))-1));return fmt(Math.round(v/d)*d)+'P';});}
   const TPL=[
     {name:'나이트',draw(g,t){g.fillStyle='#000';g.fillRect(0,0,W,H2);routeJ(g,TOP+30,TOP+700,7.4);wm(g,X,TOP+44,C.white);
       let y=stack(g,X,TOP+840,label(t)+'로 놓친 리워드',fmt(t.miss)+'P',C.white,C.g3,fit(g,fmt(t.miss)+'P','700',200,W-2*X));
@@ -520,13 +522,25 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
       g.fillStyle='#000';g.font='500 44px '+F;g.fillText('지금까지 놓친 리워드',X,TOP+260);
       const s=fit(g,fmt(t.miss)+'P','700',240,W-2*X);g.fillText(fmt(t.miss)+'P',X-6,TOP+260+s*.95);
       g.font='700 44px '+F;g.fillText(gelLine(t),X,TOP+260+s*.95+84);}},
-    {name:'비교',draw(g,t){g.fillStyle='#111';g.fillRect(0,0,W,H2);routeJ(g,TOP+30,TOP+520,8.4);wm(g,X,TOP+44,C.white);
-      g.fillStyle=C.white;g.font='700 64px '+F;g.fillText('친구는 얼마일까요?',X,TOP+630);
-      stack(g,X,TOP+760,label(t)+'로 놓친 리워드',fmt(t.miss)+'P',C.sun,C.g3,fit(g,fmt(t.miss)+'P','700',180,W-2*X));
-      g.fillStyle='#2A2A2A';g.fillRect(X,TOP+1000,W-2*X,4);
-      g.fillStyle=C.g3;g.font='500 34px '+F;g.fillText('아직 확인 안 한 친구의 리워드',X,TOP+1066);
-      const vs=180,vy=TOP+1066+16+vs*.9,tw=blurNum(g,fmt(TEASE),X-4,vy,vs,C.white);
-      g.fillStyle=C.sun;g.font='700 '+vs+'px '+F;g.fillText('P',X-4+tw,vy);}},
+    {name:'퀴즈',draw(g,t){g.fillStyle='#111';g.fillRect(0,0,W,H2);routeJ(g,TOP+30,TOP+420,9);wm(g,X,TOP+44,C.white);
+      g.fillStyle=C.sun;g.font='700 44px '+F;g.fillText(label(t)+'의 기록',X,TOP+530);
+      g.fillStyle=C.white;g.font='700 92px '+F;g.fillText('놓친 리워드,',X,TOP+640);g.fillText('얼마일까요?',X,TOP+752);
+      const R=quizOf(t.miss),cw=(W-2*X-48)/3,cy=TOP+850,ch=230;
+      R.forEach((v,i)=>{const x=X+i*(cw+24);g.fillStyle='#1E1E1E';g.beginPath();g.roundRect(x,cy,cw,ch,28);g.fill();
+        g.textAlign='center';g.fillStyle=C.sun;g.font='700 40px '+F;g.fillText(String(i+1),x+cw/2,cy+72);
+        g.fillStyle=C.white;const s=fit(g,v,'700',62,cw-36);g.fillText(v,x+cw/2,cy+162);g.textAlign='left';});
+      g.fillStyle='#A8A8A8';g.font='500 38px '+F;g.fillText('몇 번일까요? 답장으로 찍어 주세요',X,TOP+1180);}},
+    {name:'영수증',draw(g,t){g.fillStyle=C.sun;g.fillRect(0,0,W,H2);
+      const n0=t.sp.length,st=n0>3?44:66,y0=Math.max(355+n0*st,440),ph=y0+710,px=120,pw=W-240,py=TOP+10+(1256-ph)/2,L=px+56,Rr=px+pw-56;g.fillStyle='#fff';g.beginPath();g.moveTo(px,py);g.lineTo(px+pw,py);g.lineTo(px+pw,py+ph);
+      const n=20,z=pw/n;for(let i=0;i<n;i++){g.lineTo(px+pw-(i+.5)*z,py+ph+22);g.lineTo(px+pw-(i+1)*z,py+ph);}g.closePath();g.fill();
+      g.drawImage(LOGO_K,L-13,py+50,205,83);g.fillStyle='#000';g.font='700 64px '+F;g.fillText('놓친 리워드 영수증',L,py+240);
+      const dash=y=>{g.save();g.strokeStyle='#000';g.lineWidth=3;g.setLineDash([10,10]);g.beginPath();g.moveTo(L,y);g.lineTo(Rr,y);g.stroke();g.restore();};
+      const row=(a,b,y,w,z)=>{g.fillStyle='#000';g.font=(w||'500')+' '+(z||40)+'px '+F;g.fillText(a,L,y);g.textAlign='right';g.fillText(b,Rr,y);g.textAlign='left';};
+      dash(py+290);let y=py+365;t.sp.forEach(k=>{row(KO[k]+' '+fmt(kmBy[k])+UNIT(k),fmt(earn(k))+'P',y,'500',n0>3?34:40);y+=st;});
+      y=py+y0;dash(y-10);row('합계','',y+80,'700');const v=fmt(t.miss)+'P';fit(g,v,'700',170,pw-112);g.fillText(v,L-6,y+240);
+      row('에너지젤로 바꾸면',sets(t.miss)+'세트',y+330);row('적립 여부','놓침',y+396);dash(y+440);
+      g.fillStyle='#000';let bx=L,k=7;while(bx<Rr-10){k=(k*73+11)%101;const bw=3+k%4*3;g.fillRect(bx,y+480,Math.min(bw,Rr-bx),110);bx+=bw+4+k%3*3;}
+      g.font='500 32px '+F;g.fillText('환불·재발행은 안 돼요',L,y+645);}},
     {name:'스티커',check:true,draw(g,t){g.clearRect(0,0,W,H2);routeJ(g,H2/2-660,H2/2-170,8.4);sh(g,true);const y0=H2/2-60;
       g.drawImage(LOGO_W,X-12,y0-56,176,71);g.fillStyle=C.white;g.font='700 40px '+F;g.fillText('· 숨은 리워드',X+169,y0);
       const s=fit(g,fmt(t.miss)+'P','700',220,W-2*X);g.fillText(fmt(t.miss)+'P',X-4,y0+20+s*.9);
