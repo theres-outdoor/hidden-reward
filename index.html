@@ -86,7 +86,7 @@ body.hideDock .dock{transform:translateY(110%);opacity:0;pointer-events:none}
 .dock .micro{text-align:center;font:400 12px var(--font);color:var(--t3);margin:2px 0 0}
 .screen{display:flex;flex-direction:column;gap:clamp(14px,2.4vh,22px);padding-top:8px}
 
-.hero{position:relative;overflow:hidden;border-radius:24px;background:linear-gradient(160deg,#1A1A1A 0%,#0C0C0C 100%);padding:clamp(18px,3vh,24px) 20px 20px;min-height:clamp(210px,30vh,270px);display:flex;flex-direction:column;justify-content:flex-end;gap:6px;isolation:isolate}
+.hero{position:relative;overflow:hidden;border-radius:24px;background:linear-gradient(160deg,#1A1A1A 0%,#0C0C0C 100%);padding:clamp(18px,3vh,24px) 20px 20px;min-height:clamp(270px,34vh,300px);display:flex;flex-direction:column;justify-content:flex-end;gap:6px;isolation:isolate}
 .hero svg.track{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .track .grid{stroke:#1E1E1E;stroke-width:1}
 .track .route{fill:none;stroke:var(--sun);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(255,85,0,.55))}
@@ -206,7 +206,7 @@ button:focus-visible,a:focus-visible,.cap:focus-within{outline:2px solid var(--s
 body.r2 .feedback{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .feedback a{font:400 13px var(--font);color:var(--t3);text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center;padding:0 8px}
 .toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--s2);color:var(--t);font:500 14px var(--font);padding:12px 18px;border-radius:12px;z-index:40;max-width:calc(100% - 40px);text-align:center}
-@media (max-height:700px){.hero{min-height:180px}.hero .num{font-size:clamp(40px,13vw,52px)}.kmbox input{font-size:26px}.sports button{min-height:46px}}
+@media (max-height:700px){.hero{min-height:240px}.hero .num{font-size:clamp(40px,13vw,52px)}.kmbox input{font-size:26px}.sports button{min-height:46px}}
 @media (prefers-reduced-motion:reduce){.track .pulse{animation:none}}
 </style>
 
