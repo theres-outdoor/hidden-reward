@@ -223,6 +223,13 @@ body.r2 .feedback{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .heroA .trackA{position:absolute;z-index:0;top:22px;height:calc(100% - 155px);overflow:visible}
 .routeA{fill:url(#jg);stroke:none;filter:drop-shadow(0 0 9px rgba(255,85,0,.45))}
 .heroA .headDot{position:absolute;top:22px;width:16px;height:16px;left:calc(94.1% + var(--gut)*.882);background:#FF7A33;box-shadow:0 0 0 5px rgba(255,85,0,.16),0 0 26px 4px rgba(255,85,0,.55)}
+.heroA .friend{display:block;margin:0 0 18px;padding:0 0 16px;background:none;border:0;border-radius:0;position:relative}
+.heroA:has(.friend:not([hidden])){padding-top:clamp(40px,calc(100svh - 640px),92px)}
+.heroA .friend[hidden]{display:none}
+.heroA .friend:after{content:"";position:absolute;left:0;bottom:0;width:36px;height:3px;border-radius:2px;background:var(--sun)}
+.heroA .friend span{display:block;font:500 14px/20px var(--font);color:#A8A8A8}
+.heroA .friend b{display:block;margin-top:2px;font:700 34px/40px var(--font);letter-spacing:-.03em;color:#fff}
+.heroA .friend:not([hidden])~#kick1{display:none}
 </style>
 
 <div class="app">
@@ -234,10 +241,7 @@ body.r2 .feedback{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
   <section class="screen" id="s1">
     <div class="heroA">
       <svg class="trackA" id="track1" aria-hidden="true"><defs><linearGradient id="jg" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF5500" stop-opacity=".04"/><stop offset=".3" stop-color="#FF5500" stop-opacity=".34"/><stop offset=".62" stop-color="#FF5500" stop-opacity=".75"/><stop offset=".85" stop-color="#FF5500"/><stop offset="1" stop-color="#FF7A33"/></linearGradient></defs><path class="routeA"/></svg><i class="headDot" aria-hidden="true"></i>
-            <div class="friend" id="friend" hidden>
-      <div class="ic" aria-hidden="true">VS</div>
-      <div>친구는 지금까지 <b id="fP">0P</b>를 놓쳤어요. 내 기록은?</div>
-    </div>
+      <div class="friend" id="friend" hidden><span>친구가 놓친 리워드</span><b id="fP">0P</b></div>
       <p class="eyebrow" id="kick1">그동안 놓친 포인트</p>
       <p class="h" id="hl1">운동 기록에 숨은<br>리워드, <em>얼마일까요?</em></p>
       <div class="num" id="liveP" aria-live="polite"><span class="bl" id="liveN">00,000</span><span class="p">P</span></div>
@@ -428,7 +432,7 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
   function live(){const t=totals(),real=t.miss,has=real>0,to=has?real:TEASE,from=has?shown:to;shown=has?to:0;const n$=$('liveN');
     n$.classList.toggle('on',has);n$.setAttribute('aria-hidden',String(!has));
     $('kick1').textContent=has?'지금까지 '+amount(t)+' 기준':'그동안 놓친 포인트';
-    $('hl1').innerHTML=has?'운동 기록에 숨은<br>리워드는 <em>이만큼이에요</em>':'운동 기록에 숨은<br>리워드, <em>얼마일까요?</em>';
+    $('hl1').innerHTML=has?'운동 기록에 숨은<br>리워드는 <em>이만큼이에요</em>':(friend?'내 기록에 숨은<br>리워드는 <em>얼마일까요?</em>':'운동 기록에 숨은<br>리워드, <em>얼마일까요?</em>');
     if(reduce||!has)n$.textContent=fmt(to);
     else{const t0=performance.now();cancelAnimationFrame(live.r);(function f(x){const k=Math.min(1,(x-t0)/450);n$.textContent=fmt(from+(to-from)*k);if(k<1)live.r=requestAnimationFrame(f);})(t0);}
     const n=sets(real);$('cnt1').textContent=has?n:'?';$('prodT').innerHTML=has?'에너지젤 <em id="set1">'+n+'세트</em>를 살 수 있어요':'에너지젤 <em id="set1">몇 세트</em>일까요?';setProgress('track1',progOf(has?real:0),true);
