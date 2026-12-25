@@ -382,9 +382,11 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
 
   // ---------- 계산 ----------
   function active(){return ORDER.filter(s=>(kmBy[s]||0)>0);}
+  const MIN_KM=.1; // 데얼스 운영정책 — 100m 이상 이동만 적립, 100m 미만은 적립 제외
+  const earn=s=>(kmBy[s]||0)>=MIN_KM?kmBy[s]*RATE[s]:0;
   function totals(){const sp=active();let km=0,miss=0;
-    sp.forEach(s=>{km+=kmBy[s];miss+=kmBy[s]*RATE[s];});
-    const main=sp.slice().sort((a,b)=>kmBy[b]*RATE[b]-kmBy[a]*RATE[a])[0]||sport;return{sp,km,miss,main};}
+    sp.forEach(s=>{km+=kmBy[s];miss+=earn(s);});
+    const main=sp.slice().sort((a,b)=>earn(b)-earn(a))[0]||sport;return{sp,km,miss,main};}
   const label=t=>t.sp.length>1?'아웃도어 '+fmt(t.km)+'km':KO[t.main]+' '+fmt(t.km)+'km';
   const sets=P=>Math.floor(P/GEL.price);
 
@@ -419,7 +421,7 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     $('rMeta').innerHTML=t.sp.map(s=>'<span class="pill">'+KO[s]+' <b>'+fmt(kmBy[s])+'km</b></span>').join('');
     const n=sets(t.miss);$('cnt2').textContent=n;$('set2').textContent=n+'세트';$('pouches').innerHTML=pouches(n);
     $('gelSub').textContent='아미노바이탈 퍼펙트 에너지젤 45g 4개 · 11,000원'+(n===0?' · '+fmt(GEL.price-t.miss)+'P 더 모으면 1세트':'');
-    $('breakdown').innerHTML=t.sp.map(s=>'<div class="row"><div class="l"><b>'+KO[s]+'</b><small>'+fmt(kmBy[s])+'km × '+RATE[s]+'P</small></div><div class="v sm">'+fmt(kmBy[s]*RATE[s])+'P</div></div>').join('');
+    $('breakdown').innerHTML=t.sp.map(s=>'<div class="row"><div class="l"><b>'+KO[s]+'</b><small>'+fmt(kmBy[s])+'km × '+RATE[s]+'P</small></div><div class="v sm">'+fmt(earn(s))+'P</div></div>').join('');
     $('breakdown').hidden=t.sp.length<2;
     $('vsBox').hidden=!friend;
     if(friend){const d=t.miss-friend.p;$('vsRow').hidden=false;$('vsSub').textContent='친구 '+fmt(friend.p)+'P';$('vsV').textContent=(d>=0?'+':'−')+fmt(Math.abs(d))+'P';$('vsV').className='v '+(d>=0?'up':'hot');}
