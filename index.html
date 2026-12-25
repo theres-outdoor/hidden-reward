@@ -201,6 +201,12 @@ button:focus-visible,a:focus-visible,.cap:focus-within{outline:2px solid var(--s
 .thumb img{width:100%;height:100%;display:block;object-fit:cover}
 .pick[aria-pressed="true"]{color:var(--t);font-weight:700}
 .pick[aria-pressed="true"] .thumb{border-color:var(--sun)}
+.sheet{padding-bottom:0;box-sizing:border-box}
+.sheet .in{gap:14px;min-height:100%}
+.sheet .cardacts{position:sticky;bottom:0;z-index:2;margin:auto calc(-1*var(--gut)) 0;padding:12px var(--gut) calc(12px + env(safe-area-inset-bottom,0px));background:#000;border-top:1px solid var(--line)}
+.sheet .cardacts .btn{height:52px;font-size:16px}
+.sheet .pv img{width:clamp(128px,calc((100vh - 424px)*.5625),240px);width:clamp(128px,calc((100svh - 424px)*.5625),240px)}
+.sheet .picker{grid-template-columns:repeat(3,64px)}
 .hint{margin:0;text-align:center;font:400 14px/21px var(--font);color:var(--t2)}
 .hint.sub{font:400 12.5px/18px var(--font);color:var(--t3)}
 .hint.warn{color:var(--sun-press)}
@@ -340,9 +346,9 @@ body.r2 .feedback{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
     <div class="pv"><img id="pvImg" alt="선택한 카드"></div>
     <div class="bgsw" id="bgsw" role="group" aria-label="카드 배경"><button type="button" data-bg="0" aria-pressed="true">검정 배경</button><button type="button" data-bg="1" aria-pressed="false">투명 배경(PNG)</button></div>
     <div class="picker" id="picker" role="group" aria-label="카드 템플릿"></div>
-    <div class="cardacts"><button type="button" class="btn weak" id="cardShare">공유</button><button type="button" class="btn weak" id="cardSave">이미지 저장</button></div>
     <p class="hint sub">이미지를 길게 눌러 저장한 뒤 스토리에 올려주세요.</p>
     <p class="hint sub warn" id="extHint" hidden>카카오톡 안에서는 저장이 막힐 수 있어요. 메뉴에서 <b>다른 브라우저로 열기</b>를 누른 뒤 다시 시도해 주세요.</p>
+    <div class="cardacts"><button type="button" class="btn pri" id="cardShare">공유</button><button type="button" class="btn weak" id="cardSave">이미지 저장</button></div>
   </div>
 </div>
 <div class="fbWrap" id="fbSheet" hidden>
@@ -387,6 +393,7 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     manual:{n:'직접 입력',h:'거리만 알면<br>바로 계산돼요',lead:'운동 앱에서 본 거리를 종목별로 입력하거나 버튼을 눌러 더해주세요.',steps:null}
   };
   let src=null;
+  let ORG=location.search;
   let sport='run', worker=null, sel=0, friend=null;
   const kmBy={}, paceBy={};
   const $=id=>document.getElementById(id);
@@ -397,7 +404,7 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
   function track(n,p){try{const props=Object.assign({crew:CREW,friend:!!friend,src:src||'none'},p||{});if(window.amplitude&&!window._o33q)window.amplitude.track('o33_'+n,props);else if(window._o33q)window._o33q.push(['o33_'+n,props]);}catch(e){}}
   function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2400);}
   function weeksThisYear(){const n=new Date(),j=new Date(n.getFullYear(),0,1);return Math.max(1,(n-j)/864e5/7);}
-  try{const q=new URLSearchParams(location.search);const p=num(q.get('p'));if(p>0){friend={p};$('fP').textContent=fmt(p)+'P';$('friend').hidden=false;track('friend_link_opened',friend);}}catch(e){}
+  try{const q=new URLSearchParams(location.search);const p=num(q.get('p'));let own='';try{own=sessionStorage.getItem('o33own')||'';}catch(e){}if(p>0&&own===String(p))q.delete('p'),q.delete('k'),q.delete('s'),ORG='?'+q;else if(p>0){friend={p};$('fP').textContent=fmt(p)+'P';$('friend').hidden=false;track('friend_link_opened',friend);}}catch(e){}
 
   // ---------- 트래킹 로그 라인 ----------
   function routePts(w,h,seed,n,band){band=band||1;const top=h*.08,bot=h*Math.min(.85,band);let s=seed;const rnd=()=>{s=(s*9301+49297)%233280;return s/233280;};
@@ -448,7 +455,10 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     1:()=>'<button type="button" class="btn pri" id="calc">내 리워드 확인하기<span class="live"></span></button><p class="micro">캡처 이미지 또는 거리 입력 · 로그인 없음</p>',
     2:()=>'<a class="btn pri" id="install" href="'+INSTALL_URL+'" target="_blank" rel="noopener">데얼스 앱에서 지금부터 쌓기</a><div class="duo"><button type="button" class="btn weak" id="share">친구랑 비교하기</button><button type="button" class="btn weak" id="card">결과 카드</button></div>'};
   let io=null;
-  function go(n){[1,2].forEach(i=>$('s'+i).hidden=i!==n);document.body.classList.toggle('r2',n===2);$('dock').innerHTML=DOCK[n]();
+  function syncUrl(n){try{let u=location.pathname+ORG;
+    if(n===2&&totals().miss>0){u=shareMsg().url;sessionStorage.setItem('o33own',String(Math.round(totals().miss)));}
+    history.replaceState(null,'',u);}catch(e){}}
+  function go(n){syncUrl(n);[1,2].forEach(i=>$('s'+i).hidden=i!==n);document.body.classList.toggle('r2',n===2);$('dock').innerHTML=DOCK[n]();
     ['calc','install','share','card'].forEach(id=>$(id)&&$(id).addEventListener('click',H[id]));window.scrollTo(0,0);track('step_view',{step:n});
     document.body.classList.toggle('hideDock',n===1);if(n===1){drawTrack('track1',progOf(totals().miss),7);shown=0;live();}}
   const H={
