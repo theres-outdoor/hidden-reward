@@ -426,15 +426,14 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
   const SHARE_TITLE='지금까지 놓친 리워드는 얼마?';
   function shareMsg(){const t=totals();const base=location.origin&&location.origin!=='null'?location.origin+location.pathname:'https://www.theres.co';
     const url=base+'?p='+Math.round(t.miss)+'&k='+Math.round(t.km)+'&s='+t.main+'&c='+encodeURIComponent(CREW);
-    const text='내가 지금까지 놓친 리워드 '+fmt(t.miss)+'P (에너지젤 '+sets(t.miss)+'세트)\n너는 얼마 놓쳤어? 내 운동 앱 기록으로 지금 바로 확인하기 →';
-    return{t,url,text};}
-  async function copyShare(text,url){ // 공유창을 못 쓰는 환경의 기존 폴백
-    try{await navigator.clipboard.writeText(text+' '+url);toast('링크를 복사했어요. 카톡에 붙여넣어 보내주세요.');return true;}
-    catch(e){toast('아래 문구를 길게 눌러 복사해 주세요.');const b=document.createElement('textarea');b.className='copybox';b.readOnly=true;b.value=text+' '+url;$('s2').appendChild(b);b.select();return false;}}
-  async function shareLink(){const {t,url,text}=shareMsg();
+    return{t,url};} // 비교 파라미터는 유지, 공유 문구는 보내지 않는다
+  async function copyShare(url){ // 공유창을 못 쓰는 환경의 기존 폴백 — 링크만
+    try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요. 카톡에 붙여넣어 보내주세요.');return true;}
+    catch(e){toast('아래 문구를 길게 눌러 복사해 주세요.');const b=document.createElement('textarea');b.className='copybox';b.readOnly=true;b.value=url;$('s2').appendChild(b);b.select();return false;}}
+  async function shareLink(){const {t,url}=shareMsg();
     track('share_clicked',{miss:t.miss});
-    try{if(navigator.share){await navigator.share({title:SHARE_TITLE,text,url});track('share_done');showCoupon();return;}}catch(e){if(e&&e.name==='AbortError')return;}
-    if(await copyShare(text,url)){track('share_copied');showCoupon();}}
+    try{if(navigator.share){await navigator.share({title:SHARE_TITLE,url});track('share_done');showCoupon();return;}}catch(e){if(e&&e.name==='AbortError')return;}
+    if(await copyShare(url)){track('share_copied');showCoupon();}}
   function showCoupon(){if(!COUPON.on)return;const c=$('coupon');if(!c.hidden)return;$('cpCode').textContent=COUPON.code;$('cpDesc').textContent=COUPON.desc;$('cpGo').href=COUPON.url;c.hidden=false;c.scrollIntoView({behavior:'smooth',block:'center'});track('coupon_revealed');}
   $('cpCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(COUPON.code);toast('쿠폰 코드를 복사했어요.');}catch(e){toast('코드를 길게 눌러 복사해 주세요.');}track('coupon_copied');});
   $('cpGo').addEventListener('click',()=>track('coupon_shop_clicked'));
@@ -510,13 +509,13 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     const b=await new Promise(r=>{try{c.toBlob(r,'image/png');}catch(e){r(null);}});
     return b?new File([b],'theres-hidden-reward.png',{type:'image/png'}):null;}
   const canShareFile=f=>!!(f&&navigator.canShare&&navigator.share&&navigator.canShare({files:[f]}));
-  async function shareCard(){const {t,url,text}=shareMsg();const tpl=TPL[sel].name;
+  async function shareCard(){const {t,url}=shareMsg();const tpl=TPL[sel].name;
     track('card_share_clicked',{miss:t.miss,tpl});
     try{const f=await cardFile();
-      if(canShareFile(f)){await navigator.share({files:[f],title:SHARE_TITLE,text,url});track('card_share_done',{how:'file',tpl});showCoupon();return;}
-      if(navigator.share){await navigator.share({title:SHARE_TITLE,text,url});track('card_share_done',{how:'link',tpl});showCoupon();return;}
+      if(canShareFile(f)){await navigator.share({files:[f],title:SHARE_TITLE,url});track('card_share_done',{how:'file',tpl});showCoupon();return;}
+      if(navigator.share){await navigator.share({title:SHARE_TITLE,url});track('card_share_done',{how:'link',tpl});showCoupon();return;}
     }catch(e){if(e&&e.name==='AbortError')return;}
-    if(await copyShare(text,url)){track('card_share_done',{how:'copy',tpl});showCoupon();}
+    if(await copyShare(url)){track('card_share_done',{how:'copy',tpl});showCoupon();}
     else track('card_share_done',{how:'manual',tpl});}
   async function saveCard(){const tpl=TPL[sel].name;track('card_save_clicked',{tpl});
     let f=null;
