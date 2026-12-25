@@ -4,8 +4,8 @@
 <meta property="og:site_name" content="데얼스 · 아웃도어 리워드 커머스">
 <meta property="og:title" content="지금까지 놓친 리워드는 얼마?">
 <meta property="og:description" content="삼성헬스·애플·가민·나이키 런·스트라바 기록으로 1분 만에 확인하기. 러닝·등산·펫워킹 1km 40P · 사이클링 1km 10P">
-<meta property="og:image" content="https://theres-outdoor.github.io/hidden-reward/og-v5.png">
-<meta name="twitter:image" content="https://theres-outdoor.github.io/hidden-reward/og-v5.png">
+<meta property="og:image" content="https://theres-outdoor.github.io/hidden-reward/og-v4.png">
+<meta name="twitter:image" content="https://theres-outdoor.github.io/hidden-reward/og-v4.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://theres-outdoor.github.io/hidden-reward/">
 <meta name="twitter:card" content="summary_large_image">
@@ -483,7 +483,7 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
   // ---------- 친구 비교 + 쿠폰 ----------
   const SHARE_TITLE='지금까지 놓친 리워드는 얼마?';
   function shareMsg(){const t=totals();const base=location.origin&&location.origin!=='null'?location.origin+location.pathname:'https://www.theres.co';
-    const url=base+'?p='+Math.round(t.miss)+'&k='+Math.round(t.km)+'&s='+t.main+'&c='+encodeURIComponent(CREW);
+    const url=base+'?p='+Math.round(t.miss)+'&k='+Math.round(t.km)+'&s='+t.main+'&c='+encodeURIComponent(CREW)+'&v=6';
     return{t,url};} // 비교 파라미터는 유지, 공유 문구는 보내지 않는다
   async function copyShare(url){ // 공유창을 못 쓰는 환경의 기존 폴백 — 링크만
     try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요. 카톡에 붙여넣어 보내주세요.');return true;}
