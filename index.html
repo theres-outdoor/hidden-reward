@@ -482,20 +482,22 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
   const W=1080,H2=1920,X=72,TOP=270,BOT=H2-384;
   const F='"Helvetica Neue",Helvetica,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
   const C={sun:'#FF5500',white:'#FFFFFF',g3:'#767676'};
-  function wm(g,x,y,col){g.drawImage(col==='#000'?LOGO_K:LOGO_W,x-13,y-63,205,83);
+  function wm(g,x,y,col){g.drawImage(col==='#000'?logoOnSun():LOGO_W,x-13,y-63,205,83);
     g.fillStyle=col==='#000'?'rgba(0,0,0,.6)':'rgba(255,255,255,.6)';g.font='500 28px '+F;g.fillText('아웃도어 리워드 커머스',x,y+46);}
   function fit(g,t,wt,max,width){let s=max;g.font=wt+' '+s+'px '+F;while(g.measureText(t).width>width&&s>40){s-=6;g.font=wt+' '+s+'px '+F;}return s;}
   function stack(g,x,y,lab,v,vc,lc,size){g.fillStyle=lc;g.font='500 34px '+F;g.fillText(lab,x,y);g.fillStyle=vc;g.font='700 '+size+'px '+F;g.fillText(v,x-4,y+16+size*.9);return y+16+size*.9;}
   // 하키스틱 곡선 — 히어로 SVG(viewBox 340x140)와 같은 비율. u=가로 0~1, v=세로 0(위)~1(아래)
   const HOCKEY=[[0,1],[.3046,.9910],[.5033,.9730],[.6424,.9009],[.7682,.8378],[.8411,.7207],[.9073,.5045],[.9503,.3694],[.9801,.2162],[1,0]];
-  function route(g,y,h,col,seed,glow){const X0=84,X1=994,TOPY=h*.10,BOTY=h*.89;
-    const P=HOCKEY.map(([u,v])=>[X0+u*(X1-X0),TOPY+v*(BOTY-TOPY)]);
-    g.save();g.translate(0,y);g.strokeStyle=col;g.lineWidth=8;g.lineCap='round';g.lineJoin='round';
-    if(glow){g.shadowColor='rgba(255,85,0,.6)';g.shadowBlur=24;}
-    g.beginPath();g.moveTo(P[0][0],P[0][1]);
-    for(let i=1;i+2<P.length;i+=3)g.bezierCurveTo(P[i][0],P[i][1],P[i+1][0],P[i+1][1],P[i+2][0],P[i+2][1]);
-    g.stroke();g.shadowBlur=0;
-    const e=P[P.length-1];g.fillStyle=col;g.beginPath();g.arc(e[0],e[1],14,0,7);g.fill();g.fillStyle=col===C.sun?'#000':C.sun;g.beginPath();g.arc(P[0][0],P[0][1],12,0,7);g.fill();g.lineWidth=6;g.stroke();g.restore();}
+  function routeJ(g,y0,y1,K,ink){const X0=0,X1=994,w=X1-X0,h=y1-y0,E=Math.exp(K)-1,N=220,up=[],dn=[],rgb=ink?'0,0,0':'255,85,0',tip=ink?'#000':'#FF7A33';
+    for(let i=0;i<=N;i++){const t=.5*i/N+.5*Math.log(1+E*i/N)/K,x=X0+w*t,y=y0+h*(1-(Math.exp(K*t)-1)/E),dy=-h*K*Math.exp(K*t)/E,L=Math.hypot(w,dy),r=(2.6+(17-2.6)*Math.pow(t,1.6))/2;
+      up.push([x-dy/L*r,y+w/L*r]);dn.push([x+dy/L*r,y-w/L*r]);}
+    const c=g.createLinearGradient(X0,y1,X1,y0+h*.25);[[0,.04],[.3,.34],[.62,.75],[.85,1]].forEach(([o,a])=>c.addColorStop(o,'rgba('+rgb+','+a+')'));c.addColorStop(1,tip);
+    g.save();if(!ink){g.shadowColor='rgba(255,85,0,.45)';g.shadowBlur=24;}
+    g.fillStyle=c;g.beginPath();up.concat(dn.reverse()).forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();
+    g.shadowBlur=ink?0:60;g.fillStyle=ink?'#fff':tip;g.beginPath();g.arc(X1,y0,22,0,7);g.fill();g.restore();}
+  let logoS=null;function logoOnSun(){if(logoS)return logoS;const c=document.createElement('canvas');c.width=LOGO_K.naturalWidth;c.height=LOGO_K.naturalHeight;const q=c.getContext('2d');q.drawImage(LOGO_K,0,0);
+    const d=q.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4)if(a[i+3]&&a[i]>90&&a[i]-a[i+2]>60){a[i]=a[i+1]=a[i+2]=255;}
+    q.putImageData(d,0,0);return logoS=c;}
   function blurNum(g,txt,x,y,size,col){const bl=Math.round(size*.09),pad=bl*3+24;
     const o=document.createElement('canvas'),q=o.getContext('2d');
     q.font='700 '+size+'px '+F;const tw=Math.ceil(q.measureText(txt).width);
@@ -506,25 +508,22 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
   function sh(g,on){g.shadowColor=on?'rgba(0,0,0,.45)':'transparent';g.shadowBlur=on?20:0;}
   const gelLine=t=>'= 에너지젤 '+sets(t.miss)+'세트';
   const TPL=[
-    {name:'나이트',draw(g,t){g.fillStyle='#000';g.fillRect(0,0,W,H2);route(g,TOP+110,440,C.sun,11,true);wm(g,X,TOP+44,C.white);
-      let y=stack(g,X,TOP+800,label(t)+'로 놓친 리워드',fmt(t.miss)+'P',C.white,C.g3,fit(g,fmt(t.miss)+'P','700',200,W-2*X));
+    {name:'나이트',draw(g,t){g.fillStyle='#000';g.fillRect(0,0,W,H2);routeJ(g,TOP+30,TOP+700,7.4);wm(g,X,TOP+44,C.white);
+      let y=stack(g,X,TOP+840,label(t)+'로 놓친 리워드',fmt(t.miss)+'P',C.white,C.g3,fit(g,fmt(t.miss)+'P','700',200,W-2*X));
       g.fillStyle=C.sun;g.font='700 44px '+F;g.fillText(gelLine(t),X,y+80);
-      g.fillStyle=C.g3;g.font='400 30px '+F;g.fillText('러닝·등산·펫워킹 1km=40P · 사이클링 1km=10P',X,BOT-50);g.fillStyle=C.white;g.font='700 34px '+F;g.fillText('숨은 리워드 찾기 →',X,BOT);}},
-    {name:'선라이즈',draw(g,t){g.fillStyle=C.sun;g.fillRect(0,0,W,H2);route(g,TOP+680,520,'#000',5,false);wm(g,X,TOP+44,'#000');
+      g.fillStyle=C.g3;g.font='400 30px '+F;g.fillText('러닝·등산·펫워킹 1km=40P · 사이클링 1km=10P',X,BOT);}},
+    {name:'선라이즈',draw(g,t){g.fillStyle=C.sun;g.fillRect(0,0,W,H2);routeJ(g,TOP+650,BOT,7.4,true);wm(g,X,TOP+44,'#000');
       g.fillStyle='#000';g.font='500 44px '+F;g.fillText('지금까지 놓친 리워드',X,TOP+260);
       const s=fit(g,fmt(t.miss)+'P','700',240,W-2*X);g.fillText(fmt(t.miss)+'P',X-6,TOP+260+s*.95);
-      g.font='700 44px '+F;g.fillText(gelLine(t),X,TOP+260+s*.95+84);g.font='700 36px '+F;g.fillText('숨은 리워드 찾기 →',X,BOT);}},
-    {name:'비교',draw(g,t){g.fillStyle='#111';g.fillRect(0,0,W,H2);route(g,TOP+90,360,C.sun,23,true);wm(g,X,TOP+44,C.white);
-      g.fillStyle=C.white;g.font='700 64px '+F;g.fillText('너는 얼마야?',X,TOP+560);
-      stack(g,X,TOP+700,'나 · '+label(t),fmt(t.miss)+'P',C.sun,C.g3,fit(g,fmt(t.miss)+'P','700',180,W-2*X));
-      g.fillStyle='#2A2A2A';g.fillRect(X,TOP+960,W-2*X,4);
-      g.fillStyle=C.g3;g.font='500 34px '+F;g.fillText('너는?',X,TOP+1000);
-      const vs=180,vy=TOP+1000+16+vs*.9,tw=blurNum(g,fmt(TEASE),X-4,vy,vs,C.white);
-      g.fillStyle=C.sun;g.font='700 '+vs+'px '+F;g.fillText('P',X-4+tw,vy);
-      // 블러 숫자 아래 작은 오렌지 문구 한 줄 자리 — 문구 확정되면 여기 한 줄만 추가
-      // g.fillStyle=C.sun;g.font='700 36px '+F;g.fillText('<문구>',X,vy+56);
-      }},
-    {name:'스티커',check:true,draw(g,t){g.clearRect(0,0,W,H2);route(g,H2/2-560,380,C.sun,11,true);sh(g,true);const y0=H2/2-60;
+      g.font='700 44px '+F;g.fillText(gelLine(t),X,TOP+260+s*.95+84);}},
+    {name:'비교',draw(g,t){g.fillStyle='#111';g.fillRect(0,0,W,H2);routeJ(g,TOP+30,TOP+520,8.4);wm(g,X,TOP+44,C.white);
+      g.fillStyle=C.white;g.font='700 64px '+F;g.fillText('친구는 얼마일까요?',X,TOP+630);
+      stack(g,X,TOP+760,label(t)+'로 놓친 리워드',fmt(t.miss)+'P',C.sun,C.g3,fit(g,fmt(t.miss)+'P','700',180,W-2*X));
+      g.fillStyle='#2A2A2A';g.fillRect(X,TOP+1000,W-2*X,4);
+      g.fillStyle=C.g3;g.font='500 34px '+F;g.fillText('아직 확인 안 한 친구의 리워드',X,TOP+1066);
+      const vs=180,vy=TOP+1066+16+vs*.9,tw=blurNum(g,fmt(TEASE),X-4,vy,vs,C.white);
+      g.fillStyle=C.sun;g.font='700 '+vs+'px '+F;g.fillText('P',X-4+tw,vy);}},
+    {name:'스티커',check:true,draw(g,t){g.clearRect(0,0,W,H2);routeJ(g,H2/2-660,H2/2-170,8.4);sh(g,true);const y0=H2/2-60;
       g.drawImage(LOGO_W,X-12,y0-56,176,71);g.fillStyle=C.white;g.font='700 40px '+F;g.fillText('· 숨은 리워드',X+169,y0);
       const s=fit(g,fmt(t.miss)+'P','700',220,W-2*X);g.fillText(fmt(t.miss)+'P',X-4,y0+20+s*.9);
       g.fillStyle=C.sun;g.font='700 44px '+F;g.fillText(gelLine(t),X,y0+s+110);sh(g,false);}}
