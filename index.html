@@ -389,7 +389,7 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     return pts;}
   function drawTrack(id,p,seed){if(id==='track1')return;const svg=$(id);const r=svg.getBoundingClientRect();const w=Math.max(280,r.width),h=Math.max(170,r.height);
     svg.setAttribute('viewBox','0 0 '+w+' '+h);
-    const P=HOCKEY.map(([u,v])=>[w*.07+u*(w*.88),h*.10+v*(h*.78)]);const pts=[P[0],P[P.length-1]];
+    const P=HOCKEY.map(([u,v])=>[w*.07+u*(w*.88),h*.10+v*(h*.82)]);const pts=[P[0],P[P.length-1]];
     let d='M'+P[0][0].toFixed(1)+' '+P[0][1].toFixed(1);
     for(let i=1;i+2<P.length;i+=3)d+='C'+P[i][0].toFixed(1)+' '+P[i][1].toFixed(1)+','+P[i+1][0].toFixed(1)+' '+P[i+1][1].toFixed(1)+','+P[i+2][0].toFixed(1)+' '+P[i+2][1].toFixed(1);
     let g='';for(let x=28;x<w;x+=28)g+='<line class="grid" x1="'+x+'" y1="0" x2="'+x+'" y2="'+h+'"/>';for(let y=28;y<h;y+=28)g+='<line class="grid" x1="0" y1="'+y+'" x2="'+w+'" y2="'+y+'"/>';
