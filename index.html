@@ -286,6 +286,7 @@ body.r2 .feedback{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
       <span class="arr" aria-hidden="true">›</span>
     </a>
     </div>
+    <div class="feedback"><a class="fbLink" href="">의견 남기기</a></div>
   </section>
 
   <section class="screen" id="s2" hidden>
@@ -311,7 +312,7 @@ body.r2 .feedback{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
       <span class="d" id="cpDesc"></span>
       <div class="acts"><button type="button" class="cp" id="cpCopy">코드 복사</button><a class="go" id="cpGo" href="https://www.theresoutdoor.co" target="_blank" rel="noopener">쇼핑하러 가기</a></div>
     </div>
-    <div class="feedback"><a id="feedback" href="">의견 남기기</a></div>
+    <div class="feedback"><a class="fbLink" href="">의견 남기기</a></div>
     <p class="fine"><b>데얼스는 운동 기록이 리워드가 되는 아웃도어 리워드 커머스예요.</b> 앱에서 기록하면 1km마다 리워드가 쌓이고, 약 200개 아웃도어 브랜드 상품을 살 때 쓸 수 있어요. 위 금액은 현재 요율 기준 시뮬레이션(1P = 1원)이며 과거 기록은 소급 지급되지 않아요.</p>
   </section>
 </div>
@@ -586,7 +587,7 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     if(!ok){fbLast=0; // 실패하면 30초 제한을 풀어 바로 다시 보낼 수 있게 한다
       toast('전송하지 못했어요. 다시 시도해 주세요.');return;} // 입력한 글은 그대로 둔다
     $('fbForm').hidden=true;$('fbDone').hidden=false;}
-  $('feedback').addEventListener('click',e=>{e.preventDefault();track('feedback_clicked');fbOpen();});
+  document.querySelectorAll('.fbLink').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();track('feedback_clicked',{screen:$('s1').hidden?'result':'landing'});fbOpen();}));
   $('fbClose').addEventListener('click',fbClose);
   $('fbSheet').addEventListener('click',e=>{if(e.target===$('fbSheet'))fbClose();});
   $('fbText').addEventListener('input',fbCount);
