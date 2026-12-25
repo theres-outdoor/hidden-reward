@@ -413,7 +413,7 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
   function countUp(el,to){if(reduce){el.innerHTML=fmt(to)+'<span>P</span>';return;}const t0=performance.now();
     (function f(t){const k=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-k,3);el.innerHTML=fmt(to*e)+'<span>P</span>';if(k<1)requestAnimationFrame(f);})(t0);}
   function pouches(n){const one='<svg viewBox="0 0 14 18"><path d="M3 1h8l-1 2H4z" fill="#FF5500"/><rect x="1.5" y="3" width="11" height="14" rx="3" fill="#FF5500"/></svg>';
-    return one.repeat(Math.min(n,20))+(n>20?'<span style="font:600 12px var(--font);color:#FF8A4D">+'+(n-20)+'</span>':'');}
+    return one.repeat(Math.min(n,20))+(n>20?'<span style="font:600 12px var(--font);color:#FF8A4D">+'+(n-20)+'세트</span>':'');}
   function showResult(){const t=totals();go(2);
     $('rLabel').textContent=label(t)+'로 지금까지 놓친 리워드';
     $('rMeta').innerHTML=t.sp.map(s=>'<span class="pill">'+KO[s]+' <b>'+fmt(kmBy[s])+'km</b></span>').join('');
