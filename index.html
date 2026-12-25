@@ -41,7 +41,8 @@ body.r2{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 /* 히어로 A안 — 시안(hero_3options A)과 동일 수치 */
 .heroA{position:relative;padding-top:150px}
 .heroA .trackA{position:absolute;top:0;left:calc(-1*var(--gut));width:calc(100% + 2*var(--gut));height:140px;pointer-events:none}
-.routeA{fill:none;stroke:var(--sun);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(255,85,0,.55));stroke-dasharray:900;stroke-dashoffset:900;animation:drawA 2.4s ease-out forwards}
+.routeA{fill:none;stroke:var(--sun);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 7px rgba(255,85,0,.6))}
+.heroA .headDot{position:absolute;top:14px;left:calc(94.12% + var(--gut)*.88);width:14px;height:14px;margin:0;border-radius:50%;background:var(--sun);box-shadow:0 0 14px rgba(255,85,0,.9),0 0 5px rgba(255,85,0,.95);transform:translate(-50%,-50%);pointer-events:none}
 .heroA.again .routeA{animation:none}
 @keyframes drawA{to{stroke-dashoffset:0}}
 .headA{fill:var(--sun)}
@@ -217,7 +218,7 @@ body.r2 .feedback{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 
   <section class="screen" id="s1">
     <div class="heroA">
-      <svg class="trackA" id="track1" viewBox="0 0 340 140" preserveAspectRatio="none" aria-hidden="true"><path class="routeA" d="M18 118 C60 112 70 80 110 86 S160 122 190 98 S220 48 260 56 S300 34 322 22"/><circle class="headA" cx="322" cy="22" r="5"/></svg>
+      <svg class="trackA" id="track1" viewBox="0 0 340 140" preserveAspectRatio="none" aria-hidden="true"><path class="routeA" d="M18 125 C110 124 170 122 212 114 C250 107 272 94 292 70 C305 55 314 38 320 14"/></svg><i class="headDot" aria-hidden="true"></i>
             <div class="friend" id="friend" hidden>
       <div class="ic" aria-hidden="true">VS</div>
       <div>친구는 지금까지 <b id="fP">0P</b>를 놓쳤어요. 내 기록은?</div>
@@ -458,9 +459,16 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     g.fillStyle=col==='#000'?'rgba(0,0,0,.6)':'rgba(255,255,255,.6)';g.font='500 28px '+F;g.fillText('아웃도어 리워드 커머스',x,y+46);}
   function fit(g,t,wt,max,width){let s=max;g.font=wt+' '+s+'px '+F;while(g.measureText(t).width>width&&s>40){s-=6;g.font=wt+' '+s+'px '+F;}return s;}
   function stack(g,x,y,lab,v,vc,lc,size){g.fillStyle=lc;g.font='500 34px '+F;g.fillText(lab,x,y);g.fillStyle=vc;g.font='700 '+size+'px '+F;g.fillText(v,x-4,y+16+size*.9);return y+16+size*.9;}
-  function route(g,y,h,col,seed,glow){const pts=routePts(W,h,seed,22);g.save();g.translate(0,y);g.strokeStyle=col;g.lineWidth=8;g.lineCap='round';g.lineJoin='round';
-    if(glow){g.shadowColor='rgba(255,85,0,.6)';g.shadowBlur=24;}g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.shadowBlur=0;
-    const e=pts[pts.length-1];g.fillStyle=col;g.beginPath();g.arc(e[0],e[1],14,0,7);g.fill();g.fillStyle=col===C.sun?'#000':C.sun;g.beginPath();g.arc(pts[0][0],pts[0][1],12,0,7);g.fill();g.lineWidth=6;g.stroke();g.restore();}
+  // 하키스틱 곡선 — 히어로 SVG(viewBox 340x140)와 같은 비율. u=가로 0~1, v=세로 0(위)~1(아래)
+  const HOCKEY=[[0,1],[.3046,.9910],[.5033,.9730],[.6424,.9009],[.7682,.8378],[.8411,.7207],[.9073,.5045],[.9503,.3694],[.9801,.2162],[1,0]];
+  function route(g,y,h,col,seed,glow){const X0=84,X1=994,TOPY=h*.10,BOTY=h*.89;
+    const P=HOCKEY.map(([u,v])=>[X0+u*(X1-X0),TOPY+v*(BOTY-TOPY)]);
+    g.save();g.translate(0,y);g.strokeStyle=col;g.lineWidth=8;g.lineCap='round';g.lineJoin='round';
+    if(glow){g.shadowColor='rgba(255,85,0,.6)';g.shadowBlur=24;}
+    g.beginPath();g.moveTo(P[0][0],P[0][1]);
+    for(let i=1;i+2<P.length;i+=3)g.bezierCurveTo(P[i][0],P[i][1],P[i+1][0],P[i+1][1],P[i+2][0],P[i+2][1]);
+    g.stroke();g.shadowBlur=0;
+    const e=P[P.length-1];g.fillStyle=col;g.beginPath();g.arc(e[0],e[1],14,0,7);g.fill();g.fillStyle=col===C.sun?'#000':C.sun;g.beginPath();g.arc(P[0][0],P[0][1],12,0,7);g.fill();g.lineWidth=6;g.stroke();g.restore();}
   function sh(g,on){g.shadowColor=on?'rgba(0,0,0,.45)':'transparent';g.shadowBlur=on?20:0;}
   const gelLine=t=>'= 에너지젤 '+sets(t.miss)+'세트';
   const TPL=[
