@@ -98,6 +98,7 @@ body.hideDock .dock{transform:translateY(110%);opacity:0;pointer-events:none}
 .hero .kick{font:500 14px/20px var(--font);color:var(--t2)}
 .hero .num{font:700 clamp(46px,15vw,64px)/1 var(--font);letter-spacing:-.045em;font-variant-numeric:tabular-nums;text-shadow:0 2px 16px rgba(0,0,0,.7)}
 .hero .num span{color:var(--sun)}
+.hero .note{font:400 12px/17px var(--font);color:var(--t3)}
 .hero .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,85,0,.14);color:#FF8A4D;border-radius:99px;padding:5px 10px;font:600 12px var(--font)}
 .pill b{color:#fff}
@@ -267,7 +268,7 @@ body.r2 .feedback{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
     <div class="sec" id="sec2">
       <p class="no">02 · 리워드로 바꾸면</p>
       <h2>숨은 리워드로<br>이만큼 살 수 있어요</h2>
-      <p class="lead">데얼스아웃도어에서 1P = 1원으로 바로 쓸 수 있어요.</p>
+      <p class="lead">데얼스에서 1P = 1원으로 쓸 수 있어요. 지금부터 쌓는 포인트부터요.</p>
     <a class="prod" id="prod1" href="https://www.theresoutdoor.co/product/detail.html?product_no=6480" target="_blank" rel="noopener">
       <span class="pack"><svg width="26" height="34" viewBox="0 0 26 34" aria-hidden="true"><path d="M6 2h14l-1.5 4H7.5z" fill="#FF5500"/><rect x="3" y="6" width="20" height="26" rx="5" fill="none" stroke="#FF5500" stroke-width="2.4"/><path d="M8 18h10M8 23h7" stroke="#FF5500" stroke-width="2.4" stroke-linecap="round"/></svg><span class="cnt" id="cnt1">0</span></span>
       <span class="d"><b id="prodT">에너지젤 <em id="set1">몇 세트</em>일까요?</b><small>아미노바이탈 퍼펙트 에너지젤 45g 4개 · 11,000원</small></span>
@@ -281,6 +282,7 @@ body.r2 .feedback{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
       <svg class="track" id="track2" aria-hidden="true"></svg>
       <span class="kick" id="rLabel">지금까지 놓친 리워드</span>
       <span class="num" id="rMiss">0<span>P</span></span>
+      <span class="note">과거 기록은 소급 적립되지 않아요</span>
       <span class="meta" id="rMeta"></span>
     </div>
     <a class="prod" id="prod2" href="https://www.theresoutdoor.co/product/detail.html?product_no=6480" target="_blank" rel="noopener">
