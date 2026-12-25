@@ -202,6 +202,7 @@ button:focus-visible,a:focus-visible,.cap:focus-within{outline:2px solid var(--s
 .hint.warn{color:var(--sun-press)}
 .cardacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .feedback{display:flex;justify-content:center;padding:28px 0 8px}
+body.r2 .feedback{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .feedback a{font:400 13px var(--font);color:var(--t3);text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center;padding:0 8px}
 .toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--s2);color:var(--t);font:500 14px var(--font);padding:12px 18px;border-radius:12px;z-index:40;max-width:calc(100% - 40px);text-align:center}
 @media (max-height:700px){.hero{min-height:180px}.hero .num{font-size:clamp(40px,13vw,52px)}.kmbox input{font-size:26px}.sports button{min-height:46px}}
