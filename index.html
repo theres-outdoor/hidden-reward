@@ -451,9 +451,11 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     const lv=$('dock').querySelector('.live');if(lv)lv.textContent=has?'· '+fmt(to)+'P':'';}
 
   // ---------- 화면 ----------
+  // 친구 링크로 들어온 경우에만 설치 CTA 에 채널 라벨 하나만 얹는다. 식별자·내부 값은 넣지 않는다
+  const installUrl=()=>INSTALL_URL+(friend?(INSTALL_URL.indexOf('?')<0?'?':'&')+'utm_content=invite_friend':'');
   const DOCK={
     1:()=>'<button type="button" class="btn pri" id="calc">내 리워드 확인하기<span class="live"></span></button><p class="micro">캡처 이미지 또는 거리 입력 · 로그인 없음</p>',
-    2:()=>'<a class="btn pri" id="install" href="'+INSTALL_URL+'" target="_blank" rel="noopener">데얼스 앱에서 지금부터 쌓기</a><div class="duo"><button type="button" class="btn weak" id="share">친구랑 비교하기</button><button type="button" class="btn weak" id="card">결과 카드</button></div>'};
+    2:()=>'<a class="btn pri" id="install" href="'+installUrl()+'" target="_blank" rel="noopener">데얼스 앱에서 지금부터 쌓기</a><div class="duo"><button type="button" class="btn weak" id="share">친구랑 비교하기</button><button type="button" class="btn weak" id="card">결과 카드</button></div>'};
   let io=null;
   function syncUrl(n){try{let u=location.pathname+ORG;
     if(n===2&&totals().miss>0){u=shareMsg().bare;} // 주소창에는 UTM 을 붙이지 않는다
