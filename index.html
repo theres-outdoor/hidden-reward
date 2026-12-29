@@ -456,7 +456,7 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     2:()=>'<a class="btn pri" id="install" href="'+INSTALL_URL+'" target="_blank" rel="noopener">데얼스 앱에서 지금부터 쌓기</a><div class="duo"><button type="button" class="btn weak" id="share">친구랑 비교하기</button><button type="button" class="btn weak" id="card">결과 카드</button></div>'};
   let io=null;
   function syncUrl(n){try{let u=location.pathname+ORG;
-    if(n===2&&totals().miss>0){u=shareMsg().url;}
+    if(n===2&&totals().miss>0){u=shareMsg().bare;} // 주소창에는 UTM 을 붙이지 않는다
     history.replaceState(null,'',u);}catch(e){}}
   function go(n){syncUrl(n);[1,2].forEach(i=>$('s'+i).hidden=i!==n);document.body.classList.toggle('r2',n===2);$('dock').innerHTML=DOCK[n]();
     ['calc','install','share','card'].forEach(id=>$(id)&&$(id).addEventListener('click',H[id]));window.scrollTo(0,0);track('step_view',{step:n});
@@ -482,9 +482,11 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
 
   // ---------- 친구 비교 + 쿠폰 ----------
   const SHARE_TITLE='지금까지 놓친 리워드는 얼마?';
-  function shareMsg(){const t=totals();const base=location.origin&&location.origin!=='null'?location.origin+location.pathname:'https://www.theres.co';
-    const url=base+'?p='+Math.round(t.miss)+'&k='+Math.round(t.km)+'&s='+t.main+'&c='+encodeURIComponent(CREW)+'&v=6';
-    return{t,url};} // 비교 파라미터는 유지, 공유 문구는 보내지 않는다
+  // content: 어느 경로로 공유했는지 — shareLink()는 share, shareCard()는 card_share
+  const UTM='&utm_source=invite&utm_medium=referral&utm_campaign=invite_hiddenreward_2612&utm_content=';
+  function shareMsg(content){const t=totals();const base=location.origin&&location.origin!=='null'?location.origin+location.pathname:'https://www.theres.co';
+    const bare=base+'?p='+Math.round(t.miss)+'&k='+Math.round(t.km)+'&s='+t.main+'&c='+encodeURIComponent(CREW)+'&v=6';
+    return{t,url:bare+UTM+(content||'share'),bare};} // 비교 파라미터는 유지, 공유 문구는 보내지 않는다
   async function copyShare(url){ // 공유창을 못 쓰는 환경의 기존 폴백 — 링크만
     try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요. 카톡에 붙여넣어 보내주세요.');return true;}
     catch(e){toast('아래 문구를 길게 눌러 복사해 주세요.');const b=document.createElement('textarea');b.className='copybox';b.readOnly=true;b.value=url;$('s2').appendChild(b);b.select();return false;}}
@@ -575,7 +577,7 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     const b=await new Promise(r=>{try{c.toBlob(r,'image/png');}catch(e){r(null);}});
     return b?new File([b],'theres-hidden-reward.png',{type:'image/png'}):null;}
   const canShareFile=f=>!!(f&&navigator.canShare&&navigator.share&&navigator.canShare({files:[f]}));
-  async function shareCard(){const {t,url}=shareMsg();const tpl=tplName();
+  async function shareCard(){const {t,url}=shareMsg('card_share');const tpl=tplName();
     track('card_share_clicked',{miss:t.miss,tpl});
     try{const f=await cardFile();
       if(canShareFile(f)){await navigator.share({files:[f],title:SHARE_TITLE,url});track('card_share_done',{how:'file',tpl});showCoupon();return;}
