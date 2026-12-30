@@ -88,7 +88,7 @@ body.hideDock .dock{transform:translateY(110%);opacity:0;pointer-events:none}
 .screen{display:flex;flex-direction:column;gap:clamp(14px,2.4vh,22px);padding-top:8px}
 
 .hero{position:relative;overflow:hidden;border-radius:24px;background:linear-gradient(160deg,#1A1A1A 0%,#0C0C0C 100%);padding:clamp(18px,3vh,24px) 20px 20px;min-height:clamp(270px,34vh,300px);display:flex;flex-direction:column;justify-content:flex-end;gap:6px;isolation:isolate}
-.hero svg.track{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero svg.track{flex:1 0 100px;width:calc(100% + 40px);margin:0 -20px}
 .track .grid{stroke:#1E1E1E;stroke-width:1}
 .track .route{fill:none;stroke:var(--sun);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(255,85,0,.55))}
 .track .ghost{fill:none;stroke:rgba(255,85,0,.18);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 6}
@@ -225,7 +225,7 @@ body.r2 .feedback{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .fbWrap .btn:disabled{opacity:.6}
 .fbWrap .thanks{margin:0;padding:34px 0 18px;text-align:center;font:700 18px var(--font)}
 .toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--s2);color:var(--t);font:500 14px var(--font);padding:12px 18px;border-radius:12px;z-index:40;max-width:calc(100% - 40px);text-align:center}
-@media (max-height:700px){.hero{min-height:240px}.hero .num{font-size:clamp(40px,13vw,52px)}.kmbox input{font-size:26px}.sports button{min-height:46px}}
+@media (max-height:700px){.hero{min-height:240px}.hero svg.track{flex-basis:84px}.hero .num{font-size:clamp(40px,13vw,52px)}.kmbox input{font-size:26px}.sports button{min-height:46px}}
 @media (prefers-reduced-motion:reduce){.track .pulse{animation:none}}
 .heroA>*{position:relative;z-index:1}
 .heroA{padding-top:clamp(56px,calc(100svh - 600px),130px)}
@@ -412,7 +412,7 @@ window.AMP_KEY='6913976aadc43df1d2b9c8f2d8a7c891';
     for(let i=0;i<n;i++){a+=(rnd()-.5)*.95;a=Math.max(-1.2,Math.min(.55,a));const st=w/n*1.08;x+=Math.cos(a)*st;y+=Math.sin(a)*st*1.5;
       y=Math.max(top,Math.min(bot,y));if(x>w*.95)break;pts.push([x,y]);}
     return pts;}
-  function drawTrack(id,p,seed){if(id==='track1')return;const svg=$(id);const r=svg.getBoundingClientRect();const w=Math.max(280,r.width),h=Math.max(170,r.height);
+  function drawTrack(id,p,seed){if(id==='track1')return;const svg=$(id);const r=svg.getBoundingClientRect();const w=Math.max(280,r.width),h=Math.max(60,r.height);
     svg.setAttribute('viewBox','0 0 '+w+' '+h);
     const P=HOCKEY.map(([u,v])=>[w*.07+u*(w*.88),h*.10+v*(h*.82)]);const pts=[P[0],P[P.length-1]];
     let d='M'+P[0][0].toFixed(1)+' '+P[0][1].toFixed(1);
